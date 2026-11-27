@@ -1,17 +1,39 @@
-# FoCode — High-Capacity Multimodal 2D Optical Code System
+<p align="center">
+  <img src="assets/logo.png" alt="FoCode Logo" width="148" />
+</p>
 
-**FoCode** is an open-source, high-density 2D optical data transmission system written in **Rust + WebAssembly**, with a CLI, synthetic optical stress-test suite, and a modern HTTPS Vite + TypeScript web app for live screen-to-camera transfers (single-frame **20–30+ KB** static codes and unlimited-size **RaptorQ** fountain video streams at **60–100+ KB/s** goodput).
+<h1 align="center">FoCode</h1>
+
+<p align="center">
+  <strong>High-Capacity Multimodal 2D Optical Code System in Rust + WebAssembly</strong><br />
+  Sustained screen-to-camera goodput up to <strong>130 KB/s (~1,040 kbps / 1.04 Mbps)</strong> — plus <strong>20–30+ KB</strong> single-frame static codes
+</p>
+
+---
+
+**FoCode** is an open-source, camera-grade 2D optical data transmission engine written in **Rust + WebAssembly**, paired with a CLI, a synthetic optical stress-test suite, and an HTTPS Vite + TypeScript web app for real-time laptop/monitor-to-phone/tablet transfers with **BLAKE3** bit-exact verification.
+
+## Designed for a Wide Spectrum of Real-World Constraints
+
+FoCode is not locked to a single fixed barcode format — it adapts across **static & animated transfers**, **3 modulation engines**, **6 color palettes (+ custom palettes)**, **3 aspect ratios**, and **3 ECC tiers** to fit everything from low-contrast B&W printouts to multi-megabyte high-speed screen-to-camera streams:
+
+| Dimension | Supported Options | Best For |
+|---|---|---|
+| **Transfer Mode** | **Static** (single frame, 20–30+ KB) · **Animated** (unlimited size via RaptorQ fountain stream) | Offline config/key sharing vs. multi-MB file, image, audio & video streaming |
+| **Modulation** | **TriSquare** (5 shapes + Dark Anti-Bloom) · **SpatialDark** (Dark Anti-Bloom squares) · **Spatial** (Classic white-background squares) | Maximum density on emissive displays (`TriSquare` / `SpatialDark`) vs. paper/e-ink (`Spatial`) |
+| **Color Palettes** | **2, 3, 4, 5, 6, 8 colors** + **Custom user-selected palettes** (zero hardcoded colors in decoder) | B&W printers & harsh lighting (`2c`/`3c`), fastest camera lock (`4c`), maximum density (`6c`/`8c`) |
+| **Aspect Ratios** | **1:1** Square · **16:9** Landscape · **9:16** Portrait | Full-bleed utilization of laptop/desktop monitors (`16:9`) and smartphones (`9:16`) |
+| **ECC Levels** | **Low (15%)** · **Medium (25%)** · **High (35%)** | Peak throughput in clean conditions vs. heavy glare, blur, or low-end cameras |
+| **Payload Packing** | **Raw Bytes** · **Structured JSON** (schema-aware CBOR + UUID/IP/Hex/Base64 compaction) · **Media Envelope** (`Text / Image / Video / Audio / File`) | Compressing V2Ray/Xray configs & JSON keys or transferring arbitrary binary media |
 
 ## Highlights
 
-- **3 Optical Modulation Engines**:
-  - **TriSquare (5 Shapes × 2/3/4/5/6/8 Colors + Dark Anti-Bloom)**: Combines 5 high-contrast shapes (`■` Full Square + 4 rotated diagonal halves `◤ ◥ ◣ ◢`) with a pure-black `#000000` background and `1px` anti-bloom cell gaps — achieving **`4.00 bits/cell`** exact in 4-color mode (16 states) and **`5.00 bits/cell`** exact in 8-color single-cell mode (32 states, dropping the 4 darkest blue triangles).
-  - **Dark Anti-Bloom Spatial (`SpatialDark`)**: Square cells on pure-black background with `1px` anti-bloom gaps and compact 2-cell quiet zones.
-  - **Classic Spatial (`Spatial`)**: High-density square cells on white background with 2, 3, 4, 5, 6, or 8 colors plus custom user-selected palettes (zero hardcoded colors in the decoder).
-- **Flexible Frame Geometry**: `1:1` Square, `16:9` Landscape (ideal for laptops/monitors), and `9:16` Portrait (ideal for phone screens).
+- **Up to 130 KB/s (~1,040 kbps / 1.04 Mbps) Optical Streaming**:
+  - Powered by **TriSquare** modulation: 5 high-contrast shapes (`■` Full Square + 4 rotated diagonal halves `◤ ◥ ◣ ◢`) on a pure-black `#000000` background with `1px` anti-bloom cell gaps.
+  - **`4.00 bits/cell`** exact in 4-color mode (16 states, zero multi-cell error amplification) and **`5.00 bits/cell`** exact in 8-color single-cell mode (32 states, omitting the 4 darkest blue triangles).
 - **Two-Layer Forward Error Correction (FEC)**:
-  - **Intra-frame**: Pure-Rust Reed-Solomon over $\text{GF}(2^8)$ with per-block **Generalized Minimum Distance (GMD)** errors-and-erasures decoding, 2D spatial permutation, Round-Robin block interleaving, SplitMix64 scrambling, `frame_crc16`, and a hardened monochrome `RS(24, 8)` frame header.
-  - **Inter-frame**: Systematic **RaptorQ (RFC 6330)** fountain coding — scan from any frame, drop arbitrary blurred/rolling-shutter frames, and recover 100% of the payload from any `K` to `K + 2` valid droplets (~1–2% overhead).
+  - **Intra-frame**: Pure-Rust **Reed-Solomon over $\text{GF}(2^8)$** with per-block **Generalized Minimum Distance (GMD)** errors-and-erasures decoding, 2D spatial permutation, Round-Robin interleaving, SplitMix64 scrambling, `frame_crc16`, and a hardened monochrome `RS(24, 8)` frame header.
+  - **Inter-frame**: Systematic **RaptorQ (RFC 6330)** fountain coding — start scanning at any moment, drop arbitrary blurred or rolling-shutter frames, and recover 100% of the payload from any `K` to `K + 2` valid droplets (~1–2% overhead).
 - **Camera-Grade Vision Pipeline**:
   - Multi-threshold dark/light 4-corner finder detection with template scoring and plateau-centroid refinement.
   - Image-space radial lens distortion (`k1`) estimation + `S=24` internal alignment mesh tracked via **subpixel white-blob intensity-weighted centroids**.
@@ -25,7 +47,7 @@
 - `crates/focode-core` — Pure-Rust core library (compiles to native & `wasm32-unknown-unknown`):
   - `packing`, `compression` (adaptive Zstandard + shared dictionary + BLAKE3), `fountain` (RaptorQ RFC 6330), `ecc` (RS + GMD erasures), `layout`, `render`, `trisquare`, `vision`, `stress_test`
 - `crates/focode-cli` — CLI (`encode`, `decode`, `train-dict`, `stress-test`)
-- `crates/focode-wasm` — WebAssembly bindings (`wasm-bindgen`) for static/animated encode & decode, diagnostics, and compact CBOR `MediaEnvelope` (`Text | Image | Video | Audio | File`)
+- `crates/focode-wasm` — WebAssembly bindings (`wasm-bindgen`) for static/animated encode & decode, diagnostics, and compact CBOR `MediaEnvelope`
 - `web/` — Vite + TypeScript HTTPS web lab (`@vitejs/plugin-basic-ssl`)
 
 ## Quick Start
