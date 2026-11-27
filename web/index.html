@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>FoCode — Multimodal 2D Optical Transfer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- SENDER TOPBAR -->
+      <header class="topbar" id="main-topbar">
+        <div class="brand">
+          <div class="logo-mark" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="7" x="3" y="3" rx="1"/>
+              <rect width="7" height="7" x="14" y="3" rx="1"/>
+              <rect width="7" height="7" x="3" y="14" rx="1"/>
+              <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h3M20 20h0"/>
+            </svg>
+          </div>
+          <div>
+            <h1>FoCode</h1>
+            <p class="subtitle">Multimodal 2D Optical Transfer</p>
+          </div>
+        </div>
+        <div class="sh-tabs" role="tablist">
+          <button id="tab-sender" class="sh-tab active" data-role="sender" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            <span>Sender</span>
+          </button>
+          <button id="tab-receiver" class="sh-tab" data-role="receiver" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+            <span>Receiver</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="ground-truth-bar" class="gt-bar">
+        <span class="sh-badge">LAN Ground Truth</span>
+        <span id="gt-summary" class="gt-text">No active broadcast registered on server yet.</span>
+        <span id="gt-verify-pill" class="sh-pill hidden"></span>
+      </section>
+
+      <!-- SENDER VIEW -->
+      <main id="view-sender" class="grid-layout">
+        <section class="sh-card controls-panel">
+          <div class="section-head">
+            <h2>Configuration</h2>
+            <span class="section-sub">Optical modulation &amp; encoding</span>
+          </div>
+
+          <div class="form-row form-row-2x2">
+            <label class="field">
+              <span class="field-label">Modulation Engine</span>
+              <select id="opt-modulation">
+                <option value="spatial" selected>Spatial Grid</option>
+                <option value="spatialdark">Dark Anti-Bloom Grid</option>
+                <option value="trisquare">TriSquare (5 Shapes + Anti-Bloom)</option>
+              </select>
+            </label>
+            <div class="sh-switch-card">
+              <div class="switch-copy">
+                <strong>Animated Stream</strong>
+                <span>RaptorQ fountain</span>
+              </div>
+              <label class="sh-switch">
+                <input type="checkbox" id="opt-animation" />
+                <span class="sh-switch-track"><span class="sh-switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="sh-subcard">
+            <div class="subcard-head">
+              <span class="field-label" style="margin:0;">Palette Colors</span>
+              <button id="btn-reset-palette" type="button" class="sh-btn sh-btn-ghost sh-btn-xs">Reset</button>
+            </div>
+            <select id="opt-colors">
+              <option value="2">2 Colors — Mono (1.0 bit/cell)</option>
+              <option value="3">3 Colors — Ternary (1.5 bits/cell)</option>
+              <option value="4" selected>4 Colors — Maximin ΔE≥100 (2.0 bits/cell)</option>
+              <option value="5">5 Colors — Pure RGB + B/W (2.25 bits/cell)</option>
+              <option value="6">6 Colors — High-Sep Optical (2.5 bits/cell)</option>
+              <option value="8">8 Colors — JAB ISO/IEC 23634 (3.0 bits/cell)</option>
+            </select>
+            <div class="swatch-row">
+              <div id="palette-swatches" class="swatch-list"></div>
+              <span id="palette-contrast-badge" class="mono-meta"></span>
+            </div>
+          </div>
+
+          <div class="form-row form-row-2x2">
+            <label class="field">
+              <span class="field-label">Aspect Ratio</span>
+              <select id="opt-aspect">
+                <option value="square" selected>Square (1:1)</option>
+                <option value="landscape">Landscape (16:9)</option>
+                <option value="portrait">Portrait (9:16)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Profile</span>
+              <select id="opt-profile">
+                <option value="phone" selected>Phone (220 max)</option>
+                <option value="ultra">Ultra (360 max)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">ECC Level</span>
+              <select id="opt-ecc">
+                <option value="auto" selected>Auto (Med / Low)</option>
+                <option value="low">Low — RS(255,223)</option>
+                <option value="med">Med — RS(255,205)</option>
+                <option value="high">High — RS(255,175)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">FPS (1–60)</span>
+              <input type="number" id="opt-fps" class="sh-input" min="1" max="60" value="10" />
+            </label>
+          </div>
+
+          <div class="sh-subcard">
+            <div class="subcard-head">
+              <span class="field-label" style="margin:0;">Stream Grid Size</span>
+              <span id="opt-stream-grid-val" class="sh-badge-mono">108 × 108</span>
+            </div>
+            <input type="range" id="opt-stream-grid" min="48" max="220" step="4" value="108" />
+            <div class="slider-ticks">
+              <span>48 (Easy)</span>
+              <span>108 (Default)</span>
+              <span>220 (Max Speed)</span>
+            </div>
+          </div>
+
+          <div class="switch-row-inline">
+            <label class="sh-switch">
+              <input type="checkbox" id="opt-auto-upgrade" />
+              <span class="sh-switch-track"><span class="sh-switch-thumb"></span></span>
+            </label>
+            <span>Auto-upgrade MONO → COLOR if capacity exceeded</span>
+          </div>
+
+          <div class="sh-separator"></div>
+
+          <div class="section-head">
+            <h2>Payload</h2>
+            <span class="section-sub">Text, JSON, or media file</span>
+          </div>
+
+          <div class="sh-tabs sh-tabs-full" id="media-tabs">
+            <button class="sh-tab media-btn active" data-media="text" type="button">Text</button>
+            <button class="sh-tab media-btn" data-media="image" type="button">Image</button>
+            <button class="sh-tab media-btn" data-media="video" type="button">Video</button>
+            <button class="sh-tab media-btn" data-media="audio" type="button">Audio</button>
+            <button class="sh-tab media-btn" data-media="file" type="button">File</button>
+          </div>
+
+          <div id="input-text-area" class="input-box">
+            <div class="input-actions">
+              <button id="btn-load-xray" class="sh-btn sh-btn-outline sh-btn-sm" type="button">
+                Load 25 KB Xray Sample
+              </button>
+              <div class="switch-row-inline">
+                <label class="sh-switch">
+                  <input type="checkbox" id="opt-structured-json" checked />
+                  <span class="sh-switch-track"><span class="sh-switch-thumb"></span></span>
+                </label>
+                <span>JSON Pack</span>
+              </div>
+            </div>
+            <textarea
+              id="sender-text"
+              class="sh-textarea"
+              rows="5"
+              placeholder="Paste text, V2Ray/Xray JSON config, or load the 25 KB sample..."
+            ></textarea>
+          </div>
+
+          <div id="input-file-area" class="input-box hidden">
+            <label class="sh-dropzone" for="sender-file">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <strong>Choose file to encode</strong>
+              <span id="sender-file-info" class="muted">No file selected yet</span>
+              <input type="file" id="sender-file" class="sh-native-hidden" />
+            </label>
+          </div>
+
+          <div id="capacity-box" class="sh-subcard">
+            <div class="subcard-head">
+              <span id="cap-mode-label" class="sh-badge-mono">4C_STATIC</span>
+              <span id="cap-stats" class="mono-meta">0 B</span>
+            </div>
+            <div class="sh-progress">
+              <div id="cap-bar" class="sh-progress-fill" style="width: 0%"></div>
+            </div>
+            <p id="cap-note" class="muted" style="margin:2px 0 0;">Enter text or select a file to check capacity.</p>
+            <button id="btn-apply-upgrade" class="sh-btn sh-btn-warn sh-btn-sm hidden" type="button"></button>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-encode" class="sh-btn sh-btn-primary" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span>Generate &amp; Broadcast</span>
+            </button>
+            <button id="btn-compare-qr" class="sh-btn sh-btn-outline" type="button" title="Generate standard QR code for side-by-side comparison">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+              <span>Compare QR</span>
+            </button>
+            <button id="btn-stop-anim" class="sh-btn sh-btn-outline hidden" type="button">Pause</button>
+            <button id="btn-fullscreen" class="sh-btn sh-btn-outline hidden" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+              <span>Fullscreen</span>
+            </button>
+          </div>
+          <p id="sender-error" class="error-text hidden"></p>
+        </section>
+
+        <section class="sh-card stage-panel">
+          <div class="stage-header">
+            <div>
+              <h2>Optical Output</h2>
+              <span id="stage-meta" class="section-sub">Ready</span>
+            </div>
+            <div class="anti-bloom-ctrl">
+              <span class="field-label" style="margin:0;">Brightness</span>
+              <input type="range" id="opt-brightness" min="65" max="100" value="88" style="width:88px;" />
+            </div>
+          </div>
+          <div id="canvas-wrap" class="canvas-wrap">
+            <canvas id="optical-canvas"></canvas>
+          </div>
+          <div id="sender-telemetry" class="telemetry-grid hidden">
+            <div><span class="label">Mode</span><strong id="t-mode">-</strong></div>
+            <div><span class="label">Grid</span><strong id="t-grid">-</strong></div>
+            <div><span class="label">Compressed</span><strong id="t-comp">-</strong></div>
+            <div><span class="label">Droplet / K</span><strong id="t-droplet">-</strong></div>
+          </div>
+
+          <!-- Standard QR Code Comparison Panel -->
+          <div id="qr-compare-box" class="sh-subcard hidden">
+            <div class="subcard-head">
+              <div>
+                <strong style="font-size:0.82rem;">Standard QR Code Comparison</strong>
+                <span id="qr-compare-meta" class="mono-meta" style="margin-left:8px;"></span>
+              </div>
+              <button id="btn-close-qr" type="button" class="sh-btn sh-btn-ghost sh-btn-xs">Close</button>
+            </div>
+            <div id="qr-compare-stage" class="qr-compare-stage">
+              <canvas id="qr-compare-canvas"></canvas>
+              <p id="qr-compare-error" class="error-text hidden" style="text-align:center;padding:12px;"></p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- RECEIVER VIEW: Fullscreen Camera + Fixed-Height Glass Topbar + Collapsible Glass Drawer + Bottom HUD -->
+      <main id="view-receiver" class="rx-fullscreen hidden">
+        <!-- Zero-overhead GPU SVG filter to swap Red and Blue channels on buggy Android tablet HALs -->
+        <svg width="0" height="0" style="position:absolute;">
+          <defs>
+            <filter id="swap-rb-filter">
+              <feColorMatrix
+                type="matrix"
+                values="0 0 1 0 0
+                        0 1 0 0 0
+                        1 0 0 0 0
+                        0 0 0 1 0"
+              />
+            </filter>
+          </defs>
+        </svg>
+
+        <!-- Fullscreen Camera Stage -->
+        <div class="rx-stage">
+          <video id="rx-video" playsinline muted autoplay></video>
+          <canvas id="rx-capture-canvas" class="hidden"></canvas>
+          <div class="rx-reticle"></div>
+        </div>
+
+        <!-- Mobile-First Fixed-Height Glass Top Bar (Zero Text Wrapping!) -->
+        <header class="rx-glass-topbar">
+          <button id="btn-back-sender" class="glass-btn" type="button" title="Back to Sender">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span class="hide-xs">Sender</span>
+          </button>
+
+          <div class="rx-top-actions">
+            <button id="btn-start-cam" class="glass-btn glass-btn-primary" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>Scan</span>
+            </button>
+            <button id="btn-stop-cam" class="glass-btn glass-btn-danger hidden" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="5" y="5" rx="2"/></svg>
+              <span>Stop</span>
+            </button>
+            <button id="btn-reset-rx" class="glass-btn glass-icon-only" type="button" title="Reset Session">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+            <button id="btn-toggle-settings" class="glass-btn glass-icon-only" type="button" title="Scanner Settings">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Collapsible Glass Settings Popover (Custom shadcn Selects + Switch + Dropzone) -->
+        <aside id="rx-settings-drawer" class="rx-glass-drawer hidden">
+          <div class="drawer-header">
+            <strong>Scanner Settings</strong>
+            <button id="btn-close-settings" class="glass-btn glass-icon-sm" type="button" aria-label="Close">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="drawer-grid">
+            <label class="field">
+              <span class="field-label">Camera Lens</span>
+              <select id="rx-camera-select">
+                <option value="">Auto (Main Back)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Resolution</span>
+              <select id="rx-res-select">
+                <option value="4k30">4K (2160p) · 30fps</option>
+                <option value="1440p60">1440p · 60fps</option>
+                <option value="1440p30">1440p · 30fps</option>
+                <option value="1080p60" selected>1080p · 60fps</option>
+                <option value="1080p30">1080p · 30fps</option>
+                <option value="720p60">720p · 60fps</option>
+                <option value="720p30">720p · 30fps</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Zoom</span>
+              <select id="rx-zoom-select">
+                <option value="1" selected>1.0x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">Exposure</span>
+              <select id="rx-ev-select">
+                <option value="0" selected>0.0 EV</option>
+                <option value="-0.7">-0.7 EV</option>
+                <option value="-1.3">-1.3 EV</option>
+                <option value="-2.0">-2.0 EV</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="switch-row-inline" style="justify-content:space-between;padding:4px 2px;">
+            <span style="color:#e4e4e7;">Fix Red↔Blue Swap (Tablet HAL)</span>
+            <label class="sh-switch">
+              <input type="checkbox" id="rx-swap-rb" />
+              <span class="sh-switch-track"><span class="sh-switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="switch-row-inline" style="justify-content:space-between;padding:4px 2px;">
+            <span style="color:#e4e4e7;">Debug Diagnostics HUD</span>
+            <label class="sh-switch">
+              <input type="checkbox" id="rx-debug-mode" />
+              <span class="sh-switch-track"><span class="sh-switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="drawer-divider"></div>
+
+          <label class="sh-dropzone sh-dropzone-compact" for="rx-image-file">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span>Decode PNG / JPEG photo</span>
+            <input type="file" id="rx-image-file" accept="image/*" class="sh-native-hidden" />
+          </label>
+        </aside>
+
+        <!-- Floating Debug Diagnostics HUD (Shown ONLY when Debug Mode is enabled) -->
+        <aside id="rx-debug-hud" class="rx-debug-hud hidden" aria-label="Decoder Diagnostics">
+          <div class="debug-hud-head">
+            <span id="rx-debug-stage" class="debug-stage-pill">WAITING</span>
+            <button id="btn-copy-debug" class="glass-btn" type="button" style="height:22px;padding:0 8px;font-size:11px;">Copy</button>
+          </div>
+          <div id="rx-debug-swatches" class="debug-swatches"></div>
+          <pre id="rx-debug-text" class="debug-pre">Point camera at FoCode...</pre>
+        </aside>
+
+        <!-- Bottom-Only Floating Glass Telemetry HUD -->
+        <section class="rx-bottom-hud">
+          <div class="hud-top-row">
+            <span id="rx-status-label" class="hud-status">Idle</span>
+            <span id="rx-progress-text" class="hud-pct">0%</span>
+          </div>
+          <div class="sh-progress hud-track">
+            <div id="rx-progress-bar" class="sh-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="hud-stats">
+            <div class="hud-stat">
+              <span class="hud-label">Speed</span>
+              <strong id="rx-speed" class="hud-val-accent">0.0 KB/s</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">FPS</span>
+              <strong id="rx-kbps">0 / 0</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Droplets</span>
+              <strong id="rx-droplets">0 / 0</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">OK / Rej</span>
+              <strong id="rx-frames">0 / 0</strong>
+            </div>
+            <span id="rx-cache" class="hidden">0T · 0/160</span>
+          </div>
+        </section>
+
+        <!-- Recovered Payload Modal (Shown ONLY when decode finishes!) -->
+        <div id="rx-result-modal" class="rx-modal-backdrop hidden">
+          <section class="rx-modal-card">
+            <div class="rx-modal-header">
+              <div>
+                <h2 style="margin:0;">Recovered Payload</h2>
+                <div id="rx-result-meta" class="muted" style="margin-top:2px;">Decoded cleanly.</div>
+              </div>
+              <button id="btn-close-result" class="sh-btn sh-btn-primary sh-btn-sm" type="button">Scan Next</button>
+            </div>
+            <div id="rx-verify-banner" class="verify-banner hidden"></div>
+            <div id="rx-preview" class="preview-box"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

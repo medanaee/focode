@@ -1,0 +1,16 @@
+[package]
+name = "focode-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "focode"
+path = "src/main.rs"
+
+[dependencies]
+blake3.workspace = true
+clap.workspace = true
+focode-core = { path = "../focode-core" }
+image.workspace = true
+serde_json.workspace = true

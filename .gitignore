@@ -1,0 +1,18 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Web / Node / Vite build outputs & generated WASM bindings
+/web/node_modules/
+/web/dist/
+/web/src/wasm/
+/web/.vite/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+*.log
