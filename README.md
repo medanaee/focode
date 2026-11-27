@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="FoCode Logo" width="148" />
+  <img src="assets/logo-glass.png" alt="FoCode Logo" width="148" />
 </p>
 
 <h1 align="center">FoCode</h1>
